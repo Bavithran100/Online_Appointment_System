@@ -1,0 +1,270 @@
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Online Appointment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .navbar-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .navbar-brand i {
+            color: #fff;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        .page-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 15px;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border: none;
+        }
+        .rating-stars {
+            font-size: 1.2rem;
+            color: #ffc107;
+        }
+        .rating-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .rating-5 { background: #d4edda; color: #155724; }
+        .rating-4 { background: #d1ecf1; color: #0c5460; }
+        .rating-3 { background: #fff3cd; color: #856404; }
+        .rating-2 { background: #f8d7da; color: #721c24; }
+        .rating-1 { background: #f5c6cb; color: #721c24; }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 20px;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        .star-rating {
+            display: flex;
+            gap: 5px;
+        }
+        .star-rating input {
+            display: none;
+        }
+        .star-rating label {
+            font-size: 2rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-stethoscope me-2"></i>
+                HealthConnect
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-user-circle me-2"></i>Welcome, <span sec:authentication="name"></span>!
+                </span>
+                <a href="/api/auth/dashboard" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+                <form th:action="@{/api/auth/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <h2>
+                        <i class="fas fa-comments me-3"></i>Feedback Management
+                    </h2>
+                    <p th:if="${user.role.name() != 'ADMIN'}" class="mb-0">Share your feedback on your recent consultation.</p>
+                    <p th:if="${user.role.name() == 'ADMIN'}" class="mb-0">View and manage all feedback from patients and doctors.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Admin View: Show all feedback -->
+        <div th:if="${user.role.name() == 'ADMIN'}" class="content-card">
+            <h5 class="mb-4">
+                <i class="fas fa-list-ul me-2"></i>All Feedback
+            </h5>
+            <div th:if="${allFeedback != null and !allFeedback.empty}" class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-user-injured me-2"></i>Patient</th>
+                            <th><i class="fas fa-calendar-check me-2"></i>Appointment ID</th>
+                            <th><i class="fas fa-star me-2"></i>Rating</th>
+                            <th><i class="fas fa-comment me-2"></i>Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="feedback : ${allFeedback}">
+                            <td th:text="${feedback.id}"></td>
+                            <td>
+                                <div>
+                                    <strong th:text="${feedback.patient.name}"></strong><br>
+                                    <small class="text-muted" th:text="${feedback.patient.email}"></small>
+                                </div>
+                            </td>
+                            <td>
+                                <i class="fas fa-link me-2"></i>
+                                <span th:text="${feedback.appointment.id}"></span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rating-stars me-2">
+                                        <span th:if="${feedback.rating >= 1}">★</span>
+                                        <span th:if="${feedback.rating >= 2}">★</span>
+                                        <span th:if="${feedback.rating >= 3}">★</span>
+                                        <span th:if="${feedback.rating >= 4}">★</span>
+                                        <span th:if="${feedback.rating >= 5}">★</span>
+                                    </div>
+                                    <span th:class="'rating-badge rating-' + ${feedback.rating}"
+                                          th:text="${feedback.rating} + '/5'"></span>
+                                </div>
+                            </td>
+                            <td>
+                                <div th:if="${feedback.comments != null and feedback.comments != ''}" th:text="${feedback.comments}"></div>
+                                <span th:if="${feedback.comments == null or feedback.comments == ''}" class="text-muted">No comments</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${allFeedback == null or allFeedback.empty}" class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No feedback available yet.
+            </div>
+        </div>
+
+        <!-- Non-Admin View: Show feedback form -->
+        <div th:if="${user.role.name() != 'ADMIN'}" class="content-card">
+            <h5 class="mb-4">
+                <i class="fas fa-edit me-2"></i>Share Your Feedback
+            </h5>
+            <form th:action="@{/api/feedback/submit-feedback}" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-star me-2"></i>Rating
+                            </label>
+                            <div class="star-rating">
+                                <input type="radio" id="star5" name="rating" value="5" required>
+                                <label for="star5">★</label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4">★</label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3">★</label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2">★</label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1">★</label>
+                            </div>
+                            <small class="text-muted">Click on the stars to rate your experience</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label for="appointment" class="form-label fw-bold">
+                                <i class="fas fa-calendar-check me-2"></i>Appointment ID
+                            </label>
+                            <input type="number" class="form-control" id="appointment" name="appointment.id" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="comments" class="form-label fw-bold">
+                        <i class="fas fa-comment me-2"></i>Comments
+                    </label>
+                    <textarea class="form-control" id="comments" name="comments" rows="5" placeholder="Please share your thoughts about the consultation..." required></textarea>
+                </div>
+                <input type="hidden" name="consultationId" th:value="${consultationId}">
+                <div class="text-center">
+                    <button type="submit" class="btn btn-custom">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

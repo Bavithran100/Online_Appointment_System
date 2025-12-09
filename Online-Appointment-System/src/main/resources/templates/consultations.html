@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultations - Online Appointment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .navbar-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .navbar-brand i {
+            color: #fff;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        .page-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 15px;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border: none;
+        }
+        .btn-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        .btn-info {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            border: none;
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            border: none;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #218838);
+            border: none;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-stethoscope me-2"></i>
+                HealthConnect
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-user-circle me-2"></i>Welcome, <span sec:authentication="name"></span>!
+                </span>
+                <a href="/api/auth/dashboard" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+                <form th:action="@{/api/auth/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <h2 th:if="${user.role.name() != 'ADMIN'}">
+                        <i class="fas fa-video me-3"></i>My Consultations
+                    </h2>
+                    <h2 th:if="${user.role.name() == 'ADMIN'}">
+                        <i class="fas fa-video me-3"></i>All Consultations
+                    </h2>
+                    <p th:if="${user.role.name() != 'ADMIN'}" class="mb-0">View your consultation history below.</p>
+                    <p th:if="${user.role.name() == 'ADMIN'}" class="mb-0">View all consultations in the system.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="content-card">
+            <h5 class="mb-4">
+                <i class="fas fa-history me-2"></i>Consultation History
+            </h5>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-play-circle me-2"></i>Start Time</th>
+                            <th><i class="fas fa-stop-circle me-2"></i>End Time</th>
+                            <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                            <th><i class="fas fa-calendar-check me-2"></i>Appointment</th>
+                            <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="consultation : ${consultations}">
+                            <td th:text="${consultation.id}"></td>
+                            <td>
+                                <i class="fas fa-clock me-2"></i>
+                                <span th:text="${#temporals.format(consultation.startTime, 'yyyy-MM-dd HH:mm')}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${consultation.endTime != null}">
+                                    <i class="fas fa-clock me-2"></i>
+                                    <span th:text="${#temporals.format(consultation.endTime, 'yyyy-MM-dd HH:mm')}"></span>
+                                </span>
+                                <span th:if="${consultation.endTime == null}" class="text-warning">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>Ongoing
+                                </span>
+                            </td>
+                            <td>
+                                <span th:class="'status-badge status-' + ${consultation.status.name().toLowerCase()}"
+                                      th:text="${consultation.status}"></span>
+                            </td>
+                            <td>
+                                <i class="fas fa-link me-2"></i>
+                                <span th:text="${consultation.appointment.id}"></span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <form th:if="${user.role.name() == 'DOCTOR'}" th:action="@{'/api/consultations/' + ${consultation.id} + '/status'}" method="post" style="display: inline;">
+                                        <input type="hidden" name="status" value="COMPLETED">
+                                        <button type="submit" class="btn btn-success btn-sm" th:if="${consultation.status.name() == 'ACTIVE'}">
+                                            <i class="fas fa-check-circle me-1"></i>End Consultation
+                                        </button>
+                                    </form>
+                                    <form th:if="${user.role.name() == 'DOCTOR'}" th:action="@{'/api/consultations/' + ${consultation.id} + '/status'}" method="post" style="display: inline;">
+                                        <input type="hidden" name="status" value="CANCELLED">
+                                        <button type="submit" class="btn btn-danger btn-sm" th:if="${consultation.status.name() == 'ACTIVE'}">
+                                            <i class="fas fa-times me-1"></i>Cancel Consultation
+                                        </button>
+                                    </form>
+                                    <a th:href="@{/api/feedback/feedback(consultationId=${consultation.id})}" class="btn btn-custom btn-sm" th:if="${consultation.status.name() == 'COMPLETED'}">
+                                        <i class="fas fa-star me-1"></i>Give Feedback
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

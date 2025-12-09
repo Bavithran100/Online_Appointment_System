@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: online-appointment-system
+    runtime: docker
+    buildCommand: docker build -t online-appointment-system .
+    startCommand: docker run -p $PORT:8080 online-appointment-system
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DATABASE_URL
+        sync: false  # Set this in Render dashboard
+      - key: DB_USERNAME
+        sync: false  # Set this in Render dashboard
+      - key: DB_PASSWORD
+        sync: false  # Set this in Render dashboard
